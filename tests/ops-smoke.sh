@@ -37,6 +37,7 @@ grep --quiet '^IPAddressDeny=169.254.0.0/16 172.16.0.0/12 192.0.0.0/24 192.168.0
     "${offsite_service}"
 grep --quiet '^OnFailure=swift-vapor-alert@%n.service$' "${offsite_service}"
 grep --quiet '^OnSuccess=php-guestbook-offsite.service$' ops/systemd/php-guestbook-backup.service
+grep --fixed-strings --line-regexp --quiet 'php_admin_flag[opcache.enable] = off' "${fpm_config}"
 grep --fixed-strings --line-regexp --quiet 'php_admin_flag[file_uploads] = off' "${fpm_config}"
 grep --fixed-strings --line-regexp --quiet 'php_admin_flag[session.upload_progress.enabled] = off' "${fpm_config}"
 grep --quiet 'try_files /robots.txt =404;' "${nginx_config}"

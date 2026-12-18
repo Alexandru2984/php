@@ -60,6 +60,22 @@ Rollback is an atomic `current` symlink switch plus nginx/FPM reload if configur
 changed. Database migrations must remain backward compatible or ship with an explicit,
 tested down migration; never restore over the live database while PHP-FPM is writing.
 
+## December 2026 PHP security release
+
+PHP 8.5.14 was released on 17 December 2026. Until the installed runtime includes
+the fix for CVE-2026-150690, the guestbook pool disables OPcache to avoid the affected
+shared script cache. The JIT should remain disabled. This pool-level mitigation
+leaves the PHP binary and other pools dependent on the vendor security update.
+Restore OPcache after confirming that the installed distribution package includes
+the fix, then validate the FPM
+configuration and reload the service. File uploads and session upload progress are
+disabled permanently because the guestbook accepts text only.
+
+Ubuntu LTS may ship security backports under an older upstream version number. Check
+the [Ubuntu security notice](https://ubuntu.com/security/notices) and installed package
+changelog against the [upstream advisories](https://github.com/php/php-src/security/advisories)
+before treating an installed version as patched.
+
 ## Backup recovery objective
 
 The tracked backup script uses SQLite's online `.backup`, validates integrity,
