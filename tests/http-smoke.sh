@@ -275,6 +275,26 @@ strict_session_id="$(cookie_value "${forged_cookie_jar}" gbsid)"
 [[ ! -e "${web_session_dir}/sess_${forged_session_id}" ]]
 grep --ignore-case --quiet '^Set-Cookie: gbsid=' "${forged_headers}"
 
+# A malformed ID must yield a fresh session regardless of path existence.
+mkdir "${web_session_dir}/sess_probe"
+touch "${tmp_dir}/session-path-probe"
+for malformed_cookie in \
+    'gbsid=probe%2F..%2F..%2Fsession-path-probe' \
+    'gbsid=probe%2F..%2F..%2Fmissing-session-path-probe' \
+    'gbsid[]=invalid'; do
+    malformed_jar="${tmp_dir}/malformed-cookies.txt"
+    malformed_status="$(curl --silent --show-error --output /dev/null \
+        --write-out '%{http_code}' --cookie "${malformed_cookie}" \
+        --cookie-jar "${malformed_jar}" "${APP_ORIGIN}/")"
+    renewed_id="$(cookie_value "${malformed_jar}" gbsid)"
+    if [[ "${malformed_status}" != 200 || ! "${renewed_id}" =~ ^[a-zA-Z0-9,\-]+$ \
+        || ! -f "${web_session_dir}/sess_${renewed_id}" ]]; then
+        echo 'Malformed session cookie did not yield a fresh session.' >&2
+        exit 1
+    fi
+done
+rmdir "${web_session_dir}/sess_probe"
+
 cookie_jar="${tmp_dir}/cookies.txt"
 html="$(curl --silent --show-error --cookie-jar "${cookie_jar}" "${APP_ORIGIN}/")"
 if ! find "${web_session_dir}" -type f -print -quit | grep --quiet .; then

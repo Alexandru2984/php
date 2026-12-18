@@ -167,6 +167,12 @@ if (PHP_SAPI !== 'cli' && !$__statelessRequest) {
         'samesite' => 'Strict',
     ]);
     session_name('gbsid');
+    // Validate before the native strict-mode file lookup (CVE-2026-150728).
+    if (isset($_COOKIE['gbsid'])
+        && (!is_string($_COOKIE['gbsid'])
+            || preg_match('/\A[A-Za-z0-9,-]{1,256}\z/', $_COOKIE['gbsid']) !== 1)) {
+        unset($_COOKIE['gbsid']);
+    }
     session_start();
 
     $__now = time();
