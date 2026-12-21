@@ -30,7 +30,7 @@ git -C "${fixture}" init --quiet
 git -C "${fixture}" add scripts/security-scan.sh README.md package.json package-lock.json .github/workflows/ci.yml
 bash "${fixture}/scripts/security-scan.sh" >/dev/null
 
-sed -i 's/"4.14.0"/"^4.14.0"/' "${fixture}/package.json"
+sed -i -E 's/("@axe-core\/playwright": ")([0-9])/\1^\2/' "${fixture}/package.json"
 git -C "${fixture}" add package.json
 if bash "${fixture}/scripts/security-scan.sh" >"${tmp_dir}/package.log" 2>&1; then
     echo 'Non-exact npm dependency unexpectedly passed the scanner.' >&2
