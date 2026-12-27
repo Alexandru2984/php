@@ -18,6 +18,7 @@ export default defineConfig({
     baseURL,
     browserName: 'chromium',
     locale: 'en-GB',
+    reducedMotion: 'reduce',
     screenshot: 'only-on-failure',
     trace: 'retain-on-failure',
   },
